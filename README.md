@@ -81,17 +81,40 @@ seating.assigned_tables
 - [하객 선호도 처리](app/controllers/guest_choices_controller.rb)
 - [좌석 배치 시각화](app/views/guest_tables/show.html.erb)
 
-## 서비스 흐름
+## 시스템 구성 및 데이터 흐름
 
 ```mermaid
 flowchart TD
-    A[이벤트 생성] --> B[하객 명단 등록]
-    B --> C[모바일 청첩장 발송]
-    C --> D[참석 여부 및 착석 선호도 수집]
-    D --> E[관계 유형별 분류]
-    E --> F[가중치 데이터 구성]
-    F --> G[OR-Tools 좌석 배치 최적화]
-    G --> H[테이블별 좌석 배치 시각화]
+    subgraph INPUT["Input Data"]
+        A["하객 정보<br/>관계 유형"]
+        B["RSVP<br/>착석 선호도"]
+        C["테이블 설정<br/>수용 인원"]
+    end
+
+    subgraph OPT["Optimization"]
+        D["관계 유형별 그룹 분류"]
+        E["가중치 기반 모델링<br/>선호 관계: 2 / 기타 연결: 1"]
+        F["제약 조건 설정<br/>테이블별 수용 인원"]
+        G["Google OR-Tools Solver"]
+
+        D --> E
+        E --> G
+        F --> G
+    end
+
+    subgraph OUTPUT["Output"]
+        H["배치 결과 저장<br/>PostgreSQL"]
+        I["좌석 배치 시각화<br/>Interactive UI"]
+
+        H --> I
+    end
+
+    A --> D
+    B --> D
+    C --> F
+    G --> H
+
+    style G fill:#dbe9e0,stroke:#789c88,color:#263e32
 ```
 
 ## 주요 기능
@@ -143,6 +166,8 @@ flowchart TD
 
 ![](app/assets/images/6.jpg)
 
+![](app/assets/images/7.jpg)
+
 </details>
 
 <details>
@@ -153,8 +178,6 @@ flowchart TD
 ![](app/assets/images/1-2.png)
 
 ![](app/assets/images/1-3.png)
-
-![](app/assets/images/7.jpg)
 
 </details>
 
